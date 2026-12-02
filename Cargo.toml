@@ -1,0 +1,19 @@
+[package]
+name = "w3g-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Reader and writer for Warcraft III replays (.w3g), with a text form"
+license = "CC0-1.0"
+
+[[bin]]
+name = "w3g-rs"
+path = "src/main.rs"
+
+[lib]
+name = "w3g_rs"
+path = "src/lib.rs"
+
+[dependencies]
+parser-rs = { path = "../parser-rs" }
+bni-rs = { path = "../bni-rs" }
+flate2 = "1.1.11"
