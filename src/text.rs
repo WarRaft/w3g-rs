@@ -296,6 +296,16 @@ impl<'a> Keyed<'a> {
     fn str(&self, k: &str) -> Res<String> {
         unquote(one(self.get(k)?)?)
     }
+    /// A string of `max` bytes at most: longer, the game loads no replay
+    /// (1.26a: "The replay file could not be loaded").
+    fn short_str(&self, k: &str, max: usize) -> Res<String> {
+        let s = self.str(k)?;
+        if s.len() > max {
+            let span = item_span(self.get(k)?);
+            return Err(error(span, format!("{} bytes: the game loads no replay with `{k}` over {max} (a Cyrillic letter is 2)", s.len())));
+        }
+        Ok(s)
+    }
     fn bytes(&self, k: &str) -> Res<Vec<u8>> {
         bytes(self.get(k)?)
     }
@@ -315,7 +325,7 @@ fn header(s: &Section, errors: &mut Vec<ParseError>) -> Res<Replay> {
         flags: k.u16("flags")?,
         length: k.u32("length")?,
         unknown: k.u32("unknown")?,
-        game: k.str("game")?,
+        game: k.short_str("game", 31)?,
         private: k.str("private")?,
         player_count: k.u32("players")?,
         game_type: k.u32("type")?,
@@ -340,7 +350,7 @@ fn settings(s: &Section, errors: &mut Vec<ParseError>) -> Res<Settings> {
         height: k.u16("height")?,
         checksum: k.u32("checksum")?,
         map: k.str("map")?,
-        creator: k.str("creator")?,
+        creator: k.short_str("creator", 15)?,
         hash: k.bytes("hash")?,
     })
 }
@@ -352,7 +362,7 @@ fn player(s: &Section, host: bool, errors: &mut Vec<ParseError>) -> Res<Player> 
     if extra.len() > 255 {
         return Err(error(item_span(k.get("extra")?), "255 bytes at most"));
     }
-    Ok(Player { id: k.u8("id")?, name: k.str("name")?, extra, unknown: if host { 0 } else { k.u32("unknown")? } })
+    Ok(Player { id: k.u8("id")?, name: k.short_str("name", 15)?, extra, unknown: if host { 0 } else { k.u32("unknown")? } })
 }
 
 fn slot(s: &Section, errors: &mut Vec<ParseError>) -> Res<Slot> {

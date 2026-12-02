@@ -26,6 +26,12 @@ fn errors_point_at_the_line() {
     assert_eq!(e[0].1, "nothing after `raw`: it runs to the end of the player's actions");
     let e = errors(&text.replace("[game]\n", "[game]\nescape=\n"));
     assert_eq!(e[0].1, "`escape` is a player's action: after `player`");
+    // What the game loads no replay with: names over 15 bytes, the game's
+    // over 31 (UTF-8: a Cyrillic letter is 2).
+    let e = errors(&text.replace("name=\"Host\"", "name=\"Игрок Один\""));
+    assert_eq!(e, [(line("name=\"Host\""), "19 bytes: the game loads no replay with `name` over 15 (a Cyrillic letter is 2)".to_string())]);
+    assert_eq!(errors(&text.replace("name=\"Host\"", "name=\"Игрок\"")), []);
+    assert_eq!(errors(&text.replace("game=\"Local Game\"", &format!("game=\"{}\"", "x".repeat(32)))).len(), 1);
     let e = errors(&text.replace("[settings]", "[setting]"));
     assert!(e[0].1.starts_with("the sections are [w3g]"));
 }

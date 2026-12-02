@@ -140,6 +140,13 @@ shortest decimal that reads back as the same `f32` (a NaN its bits). Every
 field is there, none left to a default: the text gives back the exact data.
 Sizes and counts of bytes aren't in it: they're computed when written.
 
+Strings are UTF-8, as the game keeps them: a Cyrillic name, game name or
+message shows in the game as written (1.26a, checked in wc3-run). What the
+game loads no replay with is an error of the text: a player's `name` or the
+`creator` over 15 bytes, the `game` over 31 ("The replay file could not be
+loaded"; a Cyrillic letter is 2 bytes, so a name holds 7). A creator other
+than the host's name loads.
+
 A replay's checksums are the game's state as recorded: an edit that changes
 what happens (an action) makes the game played back differ from them, which
 the game doesn't check while viewing a replay (wc3-run's desync check does).
